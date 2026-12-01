@@ -9,7 +9,9 @@ what auto-merge waits for, and which commits it trusts. The no-interpolation rul
 in test_workflows.py.
 """
 
+import itertools
 import os
+import shlex
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -43,6 +45,31 @@ def _workflow(name: str) -> dict[str, Any]:
 def _steps(workflow: dict[str, Any], job: str) -> dict[str, dict[str, Any]]:
     """Return a job's steps keyed by name."""
     return {step.get('name', ''): step for step in workflow['jobs'][job]['steps']}
+
+
+def _gh_calls(script: str, *subcommand: str) -> list[list[str]]:
+    """Return the unquoted arguments of each `gh <subcommand>` call in ``script``."""
+    command = ['gh', *subcommand]
+    calls = []
+    for line in script.replace('\\\n', ' ').splitlines():
+        if line.lstrip().startswith('#'):
+            continue
+        lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
+        lexer.whitespace_split = True
+        lexer.commenters = ''
+        operators = set(lexer.punctuation_chars)
+        words = list(lexer)
+        for start in range(len(words)):
+            if words[start : start + len(command)] != command:
+                continue
+            args = []
+            # A call's arguments end at an operator, such as `)`, `>`, or `||`.
+            for word in words[start + len(command) :]:
+                if word and set(word) <= operators:
+                    break
+                args.append(word)
+            calls.append(args)
+    return calls
 
 
 def _write_scopes(permissions: object) -> set[str]:
@@ -171,7 +198,7 @@ def test_auto_merge_approves_as_github_actions() -> None:
     ]
     lines = arm['run'].splitlines()
     approve = [line for line in lines if '/reviews"' in line]
-    merge = [line for line in lines if 'gh pr merge --auto' in line]
+    merge = [line for line in lines if 'gh pr merge' in line]
 
     assert arm['env']['GH_TOKEN'] == _AS_GITHUB_ACTIONS
     assert arm['env']['ARM_TOKEN'] == _AS_THE_APP_IF_MINTED
@@ -190,17 +217,20 @@ def test_auto_merge_approves_and_arms_only_the_verified_head() -> None:
     arm = _steps(_workflow('bot-automerge.yml'), 'bot-automerge')[
         'Re-check the kill switch, then approve and arm'
     ]
-    script = ' '.join(arm['run'].replace('\\\n', ' ').split())
+    [approve] = [
+        args
+        for args in _gh_calls(arm['run'], 'api')
+        if 'repos/${GH_REPO}/pulls/${PR_NUMBER}/reviews' in args
+    ]
+    fields = {value for flag, value in itertools.pairwise(approve) if flag == '-f'}
+    [merge] = _gh_calls(arm['run'], 'pr', 'merge')
 
     assert arm['env']['VERIFIED_HEAD'] == '${{ steps.provenance.outputs.head }}'
-    assert 'gh pr review' not in script
-    assert (
-        'gh api -X POST "repos/${GH_REPO}/pulls/${PR_NUMBER}/reviews" '
-        '-f event=APPROVE -f commit_id="$VERIFIED_HEAD"'
-    ) in script
-    assert (
-        'gh pr merge --auto --squash --match-head-commit "$VERIFIED_HEAD" "$PR_NUMBER"'
-    ) in script
+    assert not _gh_calls(arm['run'], 'pr', 'review')
+    assert approve[approve.index('-X') + 1] == 'POST'
+    assert {'event=APPROVE', 'commit_id=$VERIFIED_HEAD'} <= fields
+    assert {'--auto', '--squash', '$PR_NUMBER'} <= set(merge)
+    assert merge[merge.index('--match-head-commit') + 1] == '$VERIFIED_HEAD'
 
 
 def test_a_run_that_does_not_vouch_for_the_head_disarms_auto_merge() -> None:
@@ -213,7 +243,8 @@ def test_a_run_that_does_not_vouch_for_the_head_disarms_auto_merge() -> None:
     job = _workflow('bot-automerge.yml')['jobs']['bot-automerge']
     disarm = job['steps'][-1]
     condition = ' '.join(disarm['if'].split())
-    script = ' '.join(disarm['run'].replace('\\\n', ' ').split())
+    [view] = _gh_calls(disarm['run'], 'pr', 'view')
+    [merge] = _gh_calls(disarm['run'], 'pr', 'merge')
 
     assert disarm['name'] == 'Disarm auto-merge unless this run vouched for the head'
     assert condition == (
@@ -221,8 +252,9 @@ def test_a_run_that_does_not_vouch_for_the_head_disarms_auto_merge() -> None:
         "steps.gate.outputs.required == 'false')"
     )
     assert 'eligible' not in condition
-    assert 'gh pr view "$PR_NUMBER" --json autoMergeRequest' in script
-    assert 'gh pr merge --disable-auto "$PR_NUMBER"' in script
+    assert '$PR_NUMBER' in view
+    assert view[view.index('--json') + 1] == 'autoMergeRequest'
+    assert {'--disable-auto', '$PR_NUMBER'} <= set(merge)
     assert disarm['env']['GH_TOKEN'] == _AS_THE_APP_IF_MINTED
 
 
