@@ -1,5 +1,11 @@
 # Pull request catch-up
 
+[![Build Status](https://img.shields.io/github/actions/workflow/status/michen00/pr-catchup/ci.yml?branch=main&style=plastic)](https://github.com/michen00/pr-catchup/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/codecov/c/github/michen00/pr-catchup?style=plastic)](https://codecov.io/gh/michen00/pr-catchup)
+[![Release](https://img.shields.io/github/v/release/michen00/pr-catchup?style=plastic)](https://github.com/michen00/pr-catchup/releases)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=plastic)](CONTRIBUTING.md)
+[![License](https://img.shields.io/github/license/michen00/pr-catchup?style=plastic)](LICENSE)
+
 `michen00/pr-catchup` is a composite GitHub Action that merges the base branch into every open pull request that targets it, comes from a branch in the same repository, and does not conflict, so those pull requests stay current without anyone pressing Update branch. You run it from a workflow triggered by each push to the base. Each merge goes through the GitHub API, so GitHub creates and signs the merge commit, with a message you choose. When a merge is made with the workflow's default token, the action approves the runs that commit causes, which GitHub otherwise holds for approval, and a run it cannot clear fails the workflow.
 
 ## Contents
@@ -28,8 +34,7 @@
   - [The App key stays out of the action](#the-app-key-stays-out-of-the-action)
   - [Pin a commit SHA](#pin-a-commit-sha)
 - [Limitations](#limitations)
-- [Contributing](#contributing)
-- [License](#license)
+- [Documentation](#documentation-)
 
 ## Why use it
 
@@ -68,7 +73,7 @@ GitHub's own Update branch button, and `gh pr update-branch`, update one pull re
 
 The action needs a runner with bash and the GitHub CLI (`gh`); GitHub-hosted runners have both. It needs no checkout.
 
-Pin the action to the full commit SHA of a release, which the release notes give, with the version in a comment; before the first release, pin the SHA of a commit you have reviewed. The examples write this as `michen00/pr-catchup@<full-commit-sha> # vX.Y.Z`.
+Pin the action to the full commit SHA of a release, which the release notes give, with the version in a comment. The examples write this as `michen00/pr-catchup@<full-commit-sha> # vX.Y.Z`.
 
 ### Minimal workflow, without an App
 
@@ -334,10 +339,9 @@ To report a vulnerability, follow [SECURITY.md](SECURITY.md).
 - **Up to 1000 pull requests per run.** `gh pr list` stops at `--limit 1000` without a warning.
 - **Label matching folds ASCII letters only.**
 
-## Contributing
+## Documentation [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/michen00/pr-catchup)
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## License
-
-Released under the [MIT License](LICENSE).
+- [Releases](https://github.com/michen00/pr-catchup/releases): each version's notes
+- [SECURITY.md](SECURITY.md): supported versions, reporting a vulnerability privately, and guidance for workflows that use the action
+- [CONTRIBUTING.md](CONTRIBUTING.md): setup, checks, changing the scripts, and commits and pull requests
+- [RELEASING.md](RELEASING.md): choosing the version, cutting a release, and how callers pin one
