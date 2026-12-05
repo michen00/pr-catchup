@@ -1,0 +1,50 @@
+---
+name: Codecov
+
+# Uploads main's line coverage of scripts/ for the README badge. A workflow of its
+# own, so `id-token: write` never reaches a job that runs pull request code.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  upload:
+    name: Upload coverage
+    # Ubuntu packages kcov from 26.04, the ubuntu-latest image; 24.04 has no package.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install kcov
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends kcov
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: false
+      - name: Run pytest under kcov
+        env:
+          PR_CATCHUP_TEST_BASH: ${{ github.workspace }}/tests/kcov-bash.sh
+        run: uv run --locked pytest
+      # fail_ci_if_error, so a refused upload fails this run instead of leaving
+      # the badge at "unknown".
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: coverage/kcov-merged/cobertura.xml
+          disable_search: true
+          fail_ci_if_error: true
+          use_oidc: true
