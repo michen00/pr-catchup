@@ -7,8 +7,9 @@ This repository is a public composite GitHub Action. `action.yml` runs three bas
 - `action.yml`: inputs, the `updated` output, and three steps. Inputs reach the scripts only through `env:`.
 - `scripts/catch-up.sh`, `scripts/approve-caused-runs.sh`, and `scripts/report.sh`: the three steps, in order.
 - `scripts/approve-bot-gated-runs.sh` and `scripts/render-message.sh`: libraries the step scripts source; they are not executable.
-- `tests/`: pytest tests that run the scripts under bash against a stub `gh` and a recording `sleep`, first on `PATH`. `tests/test_bot_automerge.py` also runs the provenance step of `bot-automerge.yml` against throwaway git repositories.
+- `tests/`: pytest tests that run the scripts under bash against a stub `gh` and a recording `sleep`, first on `PATH`. `tests/test_bot_automerge.py` also runs the provenance step of `bot-automerge.yml` against throwaway git repositories. `tests/kcov-bash.sh` stands in for bash when `PR_CATCHUP_TEST_BASH` names it, and runs each script under kcov.
 - `.github/workflows/ci.yml`: pre-commit and pytest. `.github/workflows/pr-catchup.yml` runs this action on this repository with `uses: ./`.
+- `.github/workflows/codecov.yml`: on each push to `main`, runs pytest with the scripts under kcov and uploads their line coverage to Codecov.
 - `.github/workflows/bot-automerge.yml`: approves eligible Dependabot pull requests and arms auto-merge on them. `.github/workflows/bot-automerge-disarm.yml` turns auto-merge off when a pull request is labeled `do not auto-merge`.
 
 ## Commands
@@ -22,6 +23,7 @@ UV_PROJECT_ENVIRONMENT="$hooks_venv" uv sync --locked --no-install-project --onl
 "$hooks_venv/bin/pre-commit" install         # install the commit and commit-message hooks
 uv run --locked pytest                       # run the tests
 uv run --locked pytest -k <pattern>          # run matching tests
+PR_CATCHUP_TEST_BASH="$PWD/tests/kcov-bash.sh" uv run --locked pytest   # add the scripts' line coverage to coverage/ (Linux, with kcov)
 uv run --locked pre-commit run --all-files   # run every hook, as CI does
 uv run --locked pre-commit run shellcheck --all-files   # run one hook
 ```
