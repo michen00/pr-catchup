@@ -1,0 +1,31 @@
+---
+name: PR checks comment
+
+# workflow_run takes this definition from the default branch, so the write scope
+# never runs the pull request's code.
+on:
+  workflow_run:
+    workflows: [PR checks]
+    types: [completed]
+
+permissions: {}
+
+# The comment action reads its comment, then writes it, so two runs for one pull
+# request must not overlap.
+concurrency:
+  group: >-
+    pr-checks-comment-${{ github.event.workflow_run.head_repository.full_name }}-${{
+    github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  comment:
+    name: Comment
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: michen00/pr-checks/comment@db89b15bfdb59cf850f498b56d9e3aaba0b2c005 # v0.1.0
