@@ -14,8 +14,6 @@ Read the commits since the last release from a caller's side, following [Semanti
 git log --oneline "$(git describe --tags --abbrev=0)..origin/main"
 ```
 
-Before the first release there is no tag to describe; read the whole log instead.
-
 ## Cut the release
 
 1. Start from an up-to-date `main` whose last CI run passed:
