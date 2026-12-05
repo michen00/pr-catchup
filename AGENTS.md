@@ -11,6 +11,7 @@ This repository is a public composite GitHub Action. `action.yml` runs three bas
 - `.github/workflows/ci.yml`: pre-commit and pytest. `.github/workflows/pr-catchup.yml` runs this action on this repository with `uses: ./`.
 - `.github/workflows/codecov.yml`: on each push to `main`, runs pytest with the scripts under kcov and uploads their line coverage to Codecov.
 - `.github/workflows/bot-automerge.yml`: approves eligible Dependabot pull requests and arms auto-merge on them. `.github/workflows/bot-automerge-disarm.yml` turns auto-merge off when a pull request is labeled `do not auto-merge`.
+- `.github/workflows/pr-checks.yml`: checks each pull request's title and description with `michen00/pr-checks`. `.github/workflows/pr-checks-comment.yml` posts the findings as one comment on the pull request.
 
 ## Commands
 
