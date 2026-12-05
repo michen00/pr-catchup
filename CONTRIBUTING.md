@@ -47,6 +47,6 @@ Inputs reach the scripts only through `env:` in `action.yml`; no `${{ }}` expres
 
 ## Commits and pull requests
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`, with the scope optional, a lowercase subject, and at most 50 characters. gitlint checks each message once the hooks are installed. A pull request title should follow the same rules, and a description should have `## Summary` and `## Testing` sections. The PR checks workflow checks both and posts what it finds as one comment on the pull request.
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/): `type(scope): subject`, with the scope optional, a lowercase subject, and at most 50 characters. gitlint checks each message once the hooks are installed. A pull request title should follow the same rules. The PR checks workflow checks the title and the description and posts what it finds as one comment on the pull request.
 
 Prose in documentation, comments, and messages uses American spelling, the serial comma, and absolute dates such as 2026-06-11.
