@@ -30,6 +30,15 @@ uv run --locked pre-commit run --all-files
 
 CI runs both on every pull request that targets `main`. The hooks include shfmt and shellcheck for the scripts, actionlint for the workflows, ruff and ty for the tests, and markdownlint, yamllint, typos, and codespell for everything else.
 
+To measure the scripts' line coverage, as the Codecov workflow does on each push to `main`, run the tests on Linux with [kcov](https://github.com/SimonKagstrom/kcov) installed:
+
+```sh
+rm -rf coverage
+PR_CATCHUP_TEST_BASH="$PWD/tests/kcov-bash.sh" uv run --locked pytest
+```
+
+kcov adds each run to `coverage/` until the directory is removed, and writes the report to `coverage/kcov-merged/`. On macOS, kcov 43 fails to start bash 5 and writes its trace of `/bin/bash` 3.2 to the scripts' stderr, so the tests fail there.
+
 ## Changing the scripts
 
 The tests pin the scripts' behavior: the `gh` calls they make, the state files they write, their exit statuses, and the text of the messages they print. A change to any of these needs the matching test change in the same pull request.
