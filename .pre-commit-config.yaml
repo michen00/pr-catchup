@@ -125,7 +125,7 @@ repos:
 
   # static type analysis
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v0.0.108
+    rev: v0.0.114
     hooks:
       - id: ty
         # The hook syncs uv.lock into the project environment and checks against it;
@@ -134,7 +134,7 @@ repos:
 
   # configuration validation
   - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.39.0
+    rev: 0.40.0
     hooks:
       - id: check-dependabot
       - id: check-github-actions
