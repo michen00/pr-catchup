@@ -47,7 +47,8 @@ jobs:
         uses: ./
         with:
           token: ${{ steps.app-token.outputs.token }}
-          # Dependabot rebases over an added commit only if its message says so.
+          # [dependabot skip] marks this commit as one Dependabot may discard. Without it,
+          # Dependabot stops rebasing its PR, so a later conflict needs `@dependabot recreate`.
           commit-message: |-
             chore: merge {base} into #{number}
 
