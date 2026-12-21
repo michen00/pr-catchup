@@ -68,7 +68,7 @@ repos:
       - id: prettier
         types_or: [css, html, javascript, json, markdown, scss, ts, yaml]
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.7
     hooks:
       - id: ruff-check
         args: [--fix, --show-fixes]
@@ -78,7 +78,7 @@ repos:
     hooks:
       - id: shfmt
   - repo: https://github.com/tombi-toml/tombi-pre-commit
-    rev: v1.11.4
+    rev: v1.12.0
     hooks:
       - id: tombi-format
   - repo: https://github.com/igorshubovych/markdownlint-cli
@@ -96,7 +96,7 @@ repos:
       - id: check-yaml
       - id: debug-statements
   - repo: https://github.com/tombi-toml/tombi-pre-commit
-    rev: v1.11.4
+    rev: v1.12.0
     hooks:
       - id: tombi-lint
   - repo: https://github.com/adrienverge/yamllint.git
@@ -125,7 +125,7 @@ repos:
 
   # static type analysis
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v1.2.0
+    rev: v1.4.0
     hooks:
       - id: ty
         # The hook syncs uv.lock into the project environment and checks against it;
