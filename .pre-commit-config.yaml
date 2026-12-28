@@ -63,12 +63,12 @@ repos:
       - id: trailing-whitespace
       - id: end-of-file-fixer
   - repo: https://github.com/rbubley/mirrors-prettier
-    rev: v3.10.2
+    rev: v3.10.3
     hooks:
       - id: prettier
         types_or: [css, html, javascript, json, markdown, scss, ts, yaml]
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.7
+    rev: v0.17.8
     hooks:
       - id: ruff-check
         args: [--fix, --show-fixes]
@@ -78,7 +78,7 @@ repos:
     hooks:
       - id: shfmt
   - repo: https://github.com/tombi-toml/tombi-pre-commit
-    rev: v1.12.0
+    rev: v1.12.1
     hooks:
       - id: tombi-format
   - repo: https://github.com/igorshubovych/markdownlint-cli
@@ -96,7 +96,7 @@ repos:
       - id: check-yaml
       - id: debug-statements
   - repo: https://github.com/tombi-toml/tombi-pre-commit
-    rev: v1.12.0
+    rev: v1.12.1
     hooks:
       - id: tombi-lint
   - repo: https://github.com/adrienverge/yamllint.git
@@ -113,7 +113,7 @@ repos:
     hooks:
       - id: codespell
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: v0.11.0.1
+    rev: v0.12.0.1
     hooks:
       - id: shellcheck
   - repo: https://github.com/rhysd/actionlint
@@ -125,7 +125,7 @@ repos:
 
   # static type analysis
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v1.4.0
+    rev: v1.5.0
     hooks:
       - id: ty
         # The hook syncs uv.lock into the project environment and checks against it;
