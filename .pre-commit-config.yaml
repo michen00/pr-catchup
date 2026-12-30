@@ -73,6 +73,17 @@ repos:
       - id: ruff-check
         args: [--fix, --show-fixes]
       - id: ruff-format
+  # Ruff does not report a missing docstring on a private function or class.
+  - repo: https://github.com/econchick/interrogate
+    rev: 1.7.0
+    hooks:
+      - id: interrogate
+        args:
+          - --fail-under=100
+          - --ignore-module
+          - --ignore-nested-functions
+          - --ignore-overloaded-functions
+          - -vv
   - repo: https://github.com/scop/pre-commit-shfmt
     rev: v3.15.0-1
     hooks:

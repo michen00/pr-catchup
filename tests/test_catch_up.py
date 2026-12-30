@@ -42,14 +42,17 @@ def _pr(
 
 
 def _merged_branches(tmp_path: Path) -> list[str]:
+    """Return the branch each merge call updated, in order."""
     return [call['base'] for call in merge_calls(tmp_path)]
 
 
 def _listing_call(tmp_path: Path) -> list[str]:
+    """Return the arguments of the first `gh pr list` call."""
     return next(call for call in gh_calls(tmp_path) if call[:2] == ['pr', 'list'])
 
 
 def _views(tmp_path: Path) -> list[list[str]]:
+    """Return the arguments of every `gh pr view` call, in order."""
     return [call for call in gh_calls(tmp_path) if call[:2] == ['pr', 'view']]
 
 
