@@ -12,11 +12,21 @@ ignore = [
   'TD002',  # missing-todo-author
   'TD003',  # missing-todo-link
 ]
-# DOC201 and DOC501 are preview rules; explicit-preview-rules keeps ALL from adding
-# the rest of preview.
+# All but D401 are preview rules; explicit-preview-rules keeps ALL from adding others.
 preview = true
 explicit-preview-rules = true
-extend-select = ['D401', 'DOC201', 'DOC501']
+extend-select = [
+  'D401',
+  'D420',  # incorrect-docstring-section-order
+  'D421',  # property-docstring-starts-with-verb
+  'DOC102',  # extraneous-docstring-parameter
+  'DOC201',  # missing-docstring-returns-section
+  'DOC202',  # extraneous-docstring-returns-section
+  'DOC402',  # missing-docstring-yields-section
+  'DOC403',  # extraneous-docstring-yields-section
+  'DOC501',  # undocumented-raised-exception
+  'DOC502',  # extraneous-docstring-exception
+]
 
 [lint.flake8-quotes]
 inline-quotes = 'single'
