@@ -322,8 +322,7 @@ def load_yaml(text: str) -> dict[str, Any]:
         # Blanking the marker rather than dropping its line keeps line numbers.
         text = text[len('---') :]
     reader = _YamlReader(text)
-    indent = reader.next_indent()
-    if indent is None:
+    if (indent := reader.next_indent()) is None:
         msg = 'empty document'
         raise ValueError(msg)
     document = reader.node(indent)
@@ -343,8 +342,7 @@ def read_action() -> dict[str, Any]:
 
 def _flow_sequence(text: str) -> list[str]:
     """Read a one-line flow sequence of scalars, such as [main] or ['*']."""
-    inner = text[1:-1].strip()
-    if not inner:
+    if not (inner := text[1:-1].strip()):
         return []
     items = [item.strip() for item in inner.split(',')]
     if any(not item or any(char in item for char in '[]{}') for item in items):
@@ -423,8 +421,7 @@ class _YamlReader:
         """Skip blank and comment lines; return the next line's indentation."""
         while self.index < len(self.lines):
             line = self.lines[self.index]
-            stripped = line.strip()
-            if stripped and not stripped.startswith('#'):
+            if (stripped := line.strip()) and not stripped.startswith('#'):
                 if '\t' in line[: len(line) - len(line.lstrip())]:
                     msg = f'tab indentation at line {self.index + 1}'
                     raise ValueError(msg)
@@ -443,8 +440,7 @@ class _YamlReader:
         """Read a block mapping whose keys are at `indent`."""
         result: dict[str, object] = {}
         while (found := self.next_indent()) == indent:
-            match = _KEY.match(self.lines[self.index][indent:])
-            if match is None:
+            if (match := _KEY.match(self.lines[self.index][indent:])) is None:
                 msg = f'expected a mapping key at line {self.index + 1}'
                 raise ValueError(msg)
             key, rest = match.group(1), (match.group(2) or '').strip()
@@ -465,11 +461,9 @@ class _YamlReader:
             content = self.lines[self.index][indent:]
             if not (content == '-' or content.startswith('- ')):
                 break
-            stripped = content[1:].lstrip(' ')
-            if not stripped:
+            if not (stripped := content[1:].lstrip(' ')):
                 self.index += 1
-                nested = self.next_indent()
-                if nested is None or nested <= indent:
+                if (nested := self.next_indent()) is None or nested <= indent:
                     msg = f'empty sequence item at line {self.index}'
                     raise ValueError(msg)
                 items.append(self.node(nested))
@@ -484,14 +478,11 @@ class _YamlReader:
 
     def value(self, rest: str, indent: int) -> object:
         """Read a key's value, from the rest of its line or the lines below."""
-        bare = _strip_comment(rest)
-        if not bare:
-            nested = self.next_indent()
-            if nested is not None and nested > indent:
+        if not (bare := _strip_comment(rest)):
+            if (nested := self.next_indent()) is not None and nested > indent:
                 return self.node(nested)
             return None
-        header = _BLOCK_HEADER.match(bare)
-        if header:
+        if header := _BLOCK_HEADER.match(bare):
             return self.block_scalar(header.group(1), header.group(2), indent)
         if bare == '{}':
             return {}
