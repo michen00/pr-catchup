@@ -8,6 +8,7 @@ library.
 """
 
 import re
+from collections.abc import Mapping
 from typing import Any
 
 import pytest
@@ -15,11 +16,11 @@ import pytest
 from tests.harness import SCRIPTS, expressions_in_run_bodies, load_yaml, read_action
 
 _ACTION = read_action()
-_STEPS: list[dict[str, Any]] = _ACTION['runs']['steps']
+_STEPS: tuple[dict[str, Any], ...] = tuple(_ACTION['runs']['steps'])
 _SCRIPT_RUN = re.compile(r'bash "\$GITHUB_ACTION_PATH/scripts/([a-z-]+\.sh)"')
 
 
-def _script_of(step: dict[str, Any]) -> str | None:
+def _script_of(step: Mapping[str, Any]) -> str | None:
     """Return the script a step runs, or None if its run: body does something else."""
     match = _SCRIPT_RUN.fullmatch(str(step.get('run') or '').strip())
     return match.group(1) if match else None
@@ -27,7 +28,7 @@ def _script_of(step: dict[str, Any]) -> str | None:
 
 def _step_running(script: str) -> dict[str, Any]:
     """Return the one step that runs scripts/<script>."""
-    [step] = [step for step in _STEPS if _script_of(step) == script]
+    [step] = (step for step in _STEPS if _script_of(step) == script)
     return step
 
 

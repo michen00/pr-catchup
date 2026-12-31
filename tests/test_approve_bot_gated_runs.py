@@ -10,6 +10,7 @@ them is still held, never appeared, or could not be checked.
 import json
 import shlex
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
 from textwrap import dedent
 
@@ -31,7 +32,7 @@ def _extract_shell_function(name: str) -> str:
 
 
 def _approve_for_sha(
-    tmp_path: Path, fake: dict[str, str | None], stub: Path | None = None
+    tmp_path: Path, fake: Mapping[str, str | None], stub: Path | None = None
 ) -> tuple[subprocess.CompletedProcess[str], Path]:
     """Source the library and approve the runs at _CAUSED for pull request 12.
 
@@ -89,7 +90,7 @@ def test_the_predicate_admits_only_bot_runs_at_the_caused_sha() -> None:
         fields.update(overrides)
         return tuple(fields.values())
 
-    cases = [
+    cases = (
         case(),
         case(run_sha=unrelated),
         case(caused_sha=''),
@@ -100,7 +101,7 @@ def test_the_predicate_admits_only_bot_runs_at_the_caused_sha() -> None:
         case(run_event='pull_request_target'),
         case(run_actor='michen00'),
         case(run_gate='completed'),
-    ]
+    )
     calls = '\n'.join(
         'check ' + ' '.join(shlex.quote(field) for field in one) for one in cases
     )
@@ -459,7 +460,7 @@ def test_the_sourced_helper_leaves_nothing_behind_in_the_caller(tmp_path: Path) 
     which a [[ =~ ]] test sets.
     """
     probe = '\n'.join(
-        [
+        (
             'set +u',
             'before=; after=',
             f'source {shlex.quote(str(_LIBRARY))}',
@@ -472,7 +473,7 @@ def test_the_sourced_helper_leaves_nothing_behind_in_the_caller(tmp_path: Path) 
             'approve_bot_gated_runs_for_sha "$(printf c%.0s {1..40})" 31 || true',
             'after="$(compgen -v | sort)"',
             'comm -13 <(printf "%s\\n" "$before") <(printf "%s\\n" "$after")',
-        ]
+        )
     )
 
     result = subprocess.run(
