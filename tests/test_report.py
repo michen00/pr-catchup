@@ -193,7 +193,7 @@ def test_the_refusal_hint_replays_exactly_through_bash(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     'branch',
-    [
+    (
         "feat/it's",
         'feat/"quoted"',
         'feat/$HOME',
@@ -202,7 +202,7 @@ def test_the_refusal_hint_replays_exactly_through_bash(tmp_path: Path) -> None:
         'feat/`id`',
         'feat/#12!',
         'feat/{number}',
-    ],
+    ),
 )
 def test_the_refusal_hint_quotes_any_branch_name(tmp_path: Path, branch: str) -> None:
     """Each branch name git allows survives the round trip through the hint."""
@@ -227,7 +227,7 @@ def test_the_refusal_hint_quotes_the_base_too(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     ('workflow_ref', 'workflow_name', 'expected'),
-    [
+    (
         (
             'owner/repo/.github/workflows/catch-up.yml@refs/heads/main',
             None,
@@ -255,7 +255,7 @@ def test_the_refusal_hint_quotes_the_base_too(tmp_path: Path) -> None:
         ),
         (None, 'PR catch-up', 'PR\\ catch-up'),
         (None, None, '<workflow>'),
-    ],
+    ),
     ids=[
         'branch',
         'branch-with-slashes',

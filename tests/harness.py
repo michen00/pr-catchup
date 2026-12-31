@@ -20,6 +20,8 @@ FAKE_GH = Path(__file__).resolve().parent / 'fake_gh.py'
 REPO = 'owner/repo'
 MERGE_SHA = 'b' * 40
 DEFAULT_MESSAGE = 'chore: merge {base} into #{number}'
+DEFAULT_AUTH = 'default-token'
+APP_AUTH = 'app-token'
 WORKFLOW_REF = 'owner/repo/.github/workflows/catch-up.yml@refs/heads/main'
 # PR_CATCHUP_TEST_BASH runs every script under another bash, such as /bin/bash 3.2.
 BASH = os.environ.get('PR_CATCHUP_TEST_BASH', 'bash')
@@ -50,12 +52,12 @@ type EnvOverrides = dict[str, str | None]
 
 
 def state_dir(tmp_path: Path) -> Path:
-    """The directory the scripts pass state through (PR_CATCHUP_DIR)."""
+    """Return the directory the scripts pass state through (PR_CATCHUP_DIR)."""
     return tmp_path / 'pr-catchup'
 
 
 def fake_state(tmp_path: Path) -> Path:
-    """The directory the fake gh records its calls in (FAKE_STATE)."""
+    """Return the directory the fake gh records its calls in (FAKE_STATE)."""
     return tmp_path / 'fake-gh'
 
 
@@ -106,7 +108,7 @@ def script_env(
         FAKE_STATE=str(fake_state(tmp_path)),
         PR_CATCHUP_DIR=str(state_dir(tmp_path)),
         REPO=REPO,
-        GH_TOKEN='default-token',
+        GH_TOKEN=DEFAULT_AUTH,
     )
     for name, value in (overrides or {}).items():
         if value is None:
@@ -261,22 +263,22 @@ def _records(tmp_path: Path, name: str) -> list[Any]:
 
 
 def merge_calls(tmp_path: Path) -> list[dict[str, str]]:
-    """Each merge call: its base, head, commit_message, and the token it carried."""
+    """Return each merge call's base, head, commit_message, and the token it carried."""
     return _records(tmp_path, 'merges.jsonl')
 
 
 def gh_calls(tmp_path: Path) -> list[list[str]]:
-    """The arguments of every gh call, in order."""
+    """Return the arguments of every gh call, in order."""
     return _records(tmp_path, 'calls.jsonl')
 
 
 def approvals(tmp_path: Path) -> list[str]:
-    """The run ids the scripts asked to approve, in order."""
+    """Return the run ids the scripts asked to approve, in order."""
     return _records(tmp_path, 'approvals.jsonl')
 
 
 def sleeps(tmp_path: Path) -> list[str]:
-    """The arguments of every `sleep` the scripts ran, in order."""
+    """Return the arguments of every `sleep` the scripts ran, in order."""
     path = fake_state(tmp_path) / 'sleeps.txt'
     if not path.exists():
         return []
@@ -284,7 +286,7 @@ def sleeps(tmp_path: Path) -> list[str]:
 
 
 def github_output(tmp_path: Path) -> str:
-    """What catch-up.sh appended to GITHUB_OUTPUT."""
+    """Return what catch-up.sh appended to GITHUB_OUTPUT."""
     return (tmp_path / 'github-output').read_text(encoding='utf-8')
 
 

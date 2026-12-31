@@ -174,7 +174,7 @@ def test_the_updated_output_comes_from_the_catch_up_step() -> None:
 
 @pytest.mark.parametrize(
     ('run', 'flagged'),
-    [
+    (
         ('run: echo "${{ inputs.base }}"', True),
         ("run: 'echo ${{ inputs.base }}'", True),
         ('run: |\n    echo start\n    echo "${{ github.head_ref }}"', True),
@@ -182,7 +182,7 @@ def test_the_updated_output_comes_from_the_catch_up_step() -> None:
         ('run: |-\n    echo start\n\n    echo "${{ inputs.base }}"', True),
         ('run: bash "$GITHUB_ACTION_PATH/scripts/catch-up.sh"', False),
         ('run: |\n    echo "$BASE"  # ${BASE} is env', False),
-    ],
+    ),
     ids=[
         'plain',
         'single-quoted',

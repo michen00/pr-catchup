@@ -488,7 +488,7 @@ def _resolved_merge(repo: Path, author: str) -> None:
 
 @pytest.mark.parametrize(
     'merger',
-    ['github-actions[bot]', _NON_ADMIN, _ADMIN],
+    ('github-actions[bot]', _NON_ADMIN, _ADMIN),
     ids=['catch-up', 'update-branch-by-a-non-admin', 'update-branch-by-an-admin'],
 )
 def test_a_clean_merge_keeps_the_pull_request_trusted(
@@ -535,7 +535,7 @@ def test_an_admin_is_looked_up_once_for_several_merges(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     ('merger', 'lookups'),
-    [(_NON_ADMIN, [_NON_ADMIN]), (_FLAKY, [_FLAKY]), ('no-account', [])],
+    ((_NON_ADMIN, [_NON_ADMIN]), (_FLAKY, [_FLAKY]), ('no-account', [])),
     ids=['non-admin', 'failed-lookup', 'no-account'],
 )
 def test_an_edited_merge_by_anyone_but_an_admin_holds_the_pull_request(
@@ -582,7 +582,7 @@ def test_an_octopus_merge_by_a_non_admin_holds_the_pull_request(
     assert _HELD in log
 
 
-@pytest.mark.parametrize('total', ['null', '3abc', ''])
+@pytest.mark.parametrize('total', ('null', '3abc', ''))
 def test_a_commit_count_that_is_not_an_integer_holds_the_pull_request(
     tmp_path: Path, total: str
 ) -> None:
@@ -629,7 +629,7 @@ def _tip(repo: Path) -> str:
     return _git(repo, 'rev-parse', 'HEAD')
 
 
-@pytest.mark.parametrize('pusher', [_NON_ADMIN, _APP])
+@pytest.mark.parametrize('pusher', (_NON_ADMIN, _APP))
 def test_a_plain_commit_pushed_by_anyone_but_dependabot_or_an_admin_holds(
     tmp_path: Path, pusher: str
 ) -> None:
@@ -715,7 +715,7 @@ def test_a_held_push_stays_held_after_a_clean_push(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ('pusher', 'trusted'), [(_NON_ADMIN, 'false'), (_ADMIN, 'true')]
+    ('pusher', 'trusted'), ((_NON_ADMIN, 'false'), (_ADMIN, 'true'))
 )
 def test_a_merge_authored_as_an_admin_passes_only_when_an_admin_pushed_it(
     tmp_path: Path, pusher: str, trusted: str
@@ -868,7 +868,7 @@ def test_a_rewrite_pushed_by_anyone_but_dependabot_or_an_admin_holds(
     )
 
 
-@pytest.mark.parametrize('pusher', ['dependabot[bot]', _ADMIN])
+@pytest.mark.parametrize('pusher', ('dependabot[bot]', _ADMIN))
 def test_a_rewrite_pushed_by_dependabot_or_an_admin_keeps_it_trusted(
     tmp_path: Path, pusher: str
 ) -> None:

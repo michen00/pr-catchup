@@ -543,7 +543,7 @@ def test_the_out_file_has_no_default(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    'failure', ['head', 'list', 'count', 'head-not-a-number', 'count-not-a-number']
+    'failure', ('head', 'list', 'count', 'head-not-a-number', 'count-not-a-number')
 )
 def test_a_failed_or_non_numeric_lookup_returns_3(tmp_path: Path, failure: str) -> None:
     """A lookup that fails, or a count that is not a number, returns 3, never 0 or 2.

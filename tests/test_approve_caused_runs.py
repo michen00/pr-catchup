@@ -214,7 +214,7 @@ def test_each_queued_merge_is_checked_on_its_own(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    'failure', ['head', 'list', 'count', 'head-not-a-number', 'count-not-a-number']
+    'failure', ('head', 'list', 'count', 'head-not-a-number', 'count-not-a-number')
 )
 def test_failed_run_lookup_never_reports_clear(tmp_path: Path, failure: str) -> None:
     """A run lookup that fails, or answers with something other than a count, is blind.

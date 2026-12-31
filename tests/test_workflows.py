@@ -153,13 +153,13 @@ def test_the_readme_pins_no_action_to_a_commit() -> None:
 
 @pytest.mark.parametrize(
     ('text', 'expected'),
-    [
+    (
         ('---\na: b\n', {'a': 'b'}),
         ('a: [main]\n', {'a': ['main']}),
         ("a: [pre-commit, 'x y'] # c\n", {'a': ['pre-commit', 'x y']}),
         ('a: []\n', {'a': []}),
         ('a: {}\n', {'a': {}}),
-    ],
+    ),
     ids=[
         'document-start',
         'flow-sequence',
@@ -176,7 +176,7 @@ def test_the_reader_takes_the_flow_forms_the_workflows_use(
 
 
 @pytest.mark.parametrize(
-    'text', ['a: [[x]]\n', 'a: [x, ]\n', 'a: {b: c}\n', "a: ['x, y']\n"]
+    'text', ('a: [[x]]\n', 'a: [x, ]\n', 'a: {b: c}\n', "a: ['x, y']\n")
 )
 def test_the_reader_rejects_other_flow_forms(text: str) -> None:
     """Any other flow form raises rather than being read wrongly."""
@@ -186,7 +186,7 @@ def test_the_reader_rejects_other_flow_forms(text: str) -> None:
 
 @pytest.mark.parametrize(
     ('text', 'expected'),
-    [
+    (
         ('a: >\n  one\n  two\n', 'one two\n'),
         ('a: >\n  one\n\n  two\n', 'one\ntwo\n'),
         ('a: >\n  one\n    two\n  three\n', 'one\n  two\nthree\n'),
@@ -194,7 +194,7 @@ def test_the_reader_rejects_other_flow_forms(text: str) -> None:
         ('a: >\n  one\n  \ttwo\n', 'one\n\ttwo\n'),
         ('a: >\n\n  one\n', '\none\n'),
         ('a: >-\n  one\n    two\n', 'one\n  two'),
-    ],
+    ),
     ids=[
         'lines-join',
         'blank-line-breaks',
@@ -211,7 +211,7 @@ def test_the_reader_folds_block_scalars_as_yaml_does(text: str, expected: str) -
 
 
 @pytest.mark.parametrize(
-    'text', ['a: |\n  one\n     \n  two\n', 'a: >\n  one\n  \t\n  two\n']
+    'text', ('a: |\n  one\n     \n  two\n', 'a: >\n  one\n  \t\n  two\n')
 )
 def test_the_reader_rejects_whitespace_content_lines(text: str) -> None:
     """A whitespace-only line past the indentation raises rather than reading blank."""
