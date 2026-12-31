@@ -12,11 +12,10 @@ ignore = [
   'TD002',  # missing-todo-author
   'TD003',  # missing-todo-link
 ]
-# All but D401 are preview rules; explicit-preview-rules keeps ALL from adding others.
-preview = true
-explicit-preview-rules = true
+preview = true  # for the D42x and DOC rules
+explicit-preview-rules = true  # keeps 'ALL' from selecting other preview rules
 extend-select = [
-  'D401',
+  'D401',  # non-imperative-docstring-summary (off in the google convention)
   'D420',  # incorrect-docstring-section-order
   'D421',  # property-docstring-starts-with-verb
   'DOC102',  # extraneous-docstring-parameter
