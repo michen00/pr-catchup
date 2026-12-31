@@ -12,6 +12,8 @@ from pathlib import Path
 import pytest
 
 from tests.harness import (
+    APP_AUTH,
+    DEFAULT_AUTH,
     MERGE_SHA,
     catch_up,
     gh_calls,
@@ -178,7 +180,7 @@ def test_a_refusal_that_is_neither_204_nor_409_is_reported_rather_than_read_as_c
     # where every kind of stall turns the run red.
     assert result.returncode == 0
     # Without an App, the 403 is github-token's own, so there is nothing to retry.
-    assert [call['token'] for call in merge_calls(tmp_path)] == ['default-token']
+    assert [call['token'] for call in merge_calls(tmp_path)] == [DEFAULT_AUTH]
     assert 'App merge refused' not in result.stdout
     assert recorded == (
         '31 feat/pr-31 gh: Resource not accessible by integration (HTTP 403)\n'
@@ -227,12 +229,12 @@ def test_the_listing_reaches_every_open_pr(tmp_path: Path) -> None:
 
 def test_a_refused_app_merge_retries_with_the_default_token(tmp_path: Path) -> None:
     """A merge denied to the App falls back to github-token and queues its runs."""
-    result = catch_up(tmp_path, app_token='app-token', app_refused='403')
+    result = catch_up(tmp_path, app_token=APP_AUTH, app_refused='403')
 
     assert result.returncode == 0
     assert [call['token'] for call in merge_calls(tmp_path)] == [
-        'app-token',
-        'default-token',
+        APP_AUTH,
+        DEFAULT_AUTH,
     ]
     assert '::warning::App merge refused for #31; retrying with github-token' in (
         result.stdout
@@ -250,11 +252,11 @@ def test_an_app_merge_needs_no_default_token_run_approval(tmp_path: Path) -> Non
     GitHub holds the runs that a github-actions[bot] merge commit causes, and
     none of the runs an App's merge commit causes.
     """
-    result = catch_up(tmp_path, app_token='app-token')
+    result = catch_up(tmp_path, app_token=APP_AUTH)
 
     assert result.returncode == 0
     assert f'updated #31 to {MERGE_SHA}' in result.stdout
-    assert [call['token'] for call in merge_calls(tmp_path)] == ['app-token']
+    assert [call['token'] for call in merge_calls(tmp_path)] == [APP_AUTH]
     assert read_state(tmp_path, 'default-token-merges.txt') == ''
 
 
@@ -268,7 +270,7 @@ def test_the_updated_output_names_every_pull_request_merged(tmp_path: Path) -> N
 
 def test_the_updated_output_counts_merges_made_as_the_app(tmp_path: Path) -> None:
     """The updated output names a pull request whichever identity merged into it."""
-    catch_up(tmp_path, prs='31 32', app_token='app-token')
+    catch_up(tmp_path, prs='31 32', app_token=APP_AUTH)
 
     assert github_output(tmp_path) == 'updated=31 32\n'
     assert read_state(tmp_path, 'default-token-merges.txt') == ''
@@ -408,12 +410,12 @@ def test_an_app_merge_refused_with_401_or_404_is_retried_too(
     tmp_path: Path, status: str
 ) -> None:
     """An App token that is invalid or cannot see the branch falls back too."""
-    result = catch_up(tmp_path, app_token='app-token', app_refused=status)
+    result = catch_up(tmp_path, app_token=APP_AUTH, app_refused=status)
 
     assert result.returncode == 0
     assert [call['token'] for call in merge_calls(tmp_path)] == [
-        'app-token',
-        'default-token',
+        APP_AUTH,
+        DEFAULT_AUTH,
     ]
     assert read_state(tmp_path, 'default-token-merges.txt').split() == [
         '31',
@@ -430,10 +432,10 @@ def test_any_other_app_refusal_is_recorded_without_a_retry(
     An App without the Workflows permission gets a 409 on a merge that would
     change a workflow file; github-token cannot write workflow files either.
     """
-    result = catch_up(tmp_path, app_token='app-token', app_refused=status)
+    result = catch_up(tmp_path, app_token=APP_AUTH, app_refused=status)
 
     assert result.returncode == 0
-    assert [call['token'] for call in merge_calls(tmp_path)] == ['app-token']
+    assert [call['token'] for call in merge_calls(tmp_path)] == [APP_AUTH]
     assert f'(HTTP {status})' in read_state(tmp_path, 'refused.txt')
     assert read_state(tmp_path, 'default-token-merges.txt') == ''
 
@@ -442,7 +444,7 @@ def test_a_token_input_equal_to_github_token_still_queues_its_runs(
     tmp_path: Path,
 ) -> None:
     """Tokens are compared by value, so github-token passed as token still queues."""
-    catch_up(tmp_path, app_token='default-token')
+    catch_up(tmp_path, app_token=DEFAULT_AUTH)
 
     assert read_state(tmp_path, 'default-token-merges.txt').split() == [
         '31',

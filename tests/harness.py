@@ -20,6 +20,8 @@ FAKE_GH = Path(__file__).resolve().parent / 'fake_gh.py'
 REPO = 'owner/repo'
 MERGE_SHA = 'b' * 40
 DEFAULT_MESSAGE = 'chore: merge {base} into #{number}'
+DEFAULT_AUTH = 'default-token'
+APP_AUTH = 'app-token'
 WORKFLOW_REF = 'owner/repo/.github/workflows/catch-up.yml@refs/heads/main'
 # PR_CATCHUP_TEST_BASH runs every script under another bash, such as /bin/bash 3.2.
 BASH = os.environ.get('PR_CATCHUP_TEST_BASH', 'bash')
@@ -106,7 +108,7 @@ def script_env(
         FAKE_STATE=str(fake_state(tmp_path)),
         PR_CATCHUP_DIR=str(state_dir(tmp_path)),
         REPO=REPO,
-        GH_TOKEN='default-token',
+        GH_TOKEN=DEFAULT_AUTH,
     )
     for name, value in (overrides or {}).items():
         if value is None:
