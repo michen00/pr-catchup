@@ -50,12 +50,12 @@ type EnvOverrides = dict[str, str | None]
 
 
 def state_dir(tmp_path: Path) -> Path:
-    """The directory the scripts pass state through (PR_CATCHUP_DIR)."""
+    """Return the directory the scripts pass state through (PR_CATCHUP_DIR)."""
     return tmp_path / 'pr-catchup'
 
 
 def fake_state(tmp_path: Path) -> Path:
-    """The directory the fake gh records its calls in (FAKE_STATE)."""
+    """Return the directory the fake gh records its calls in (FAKE_STATE)."""
     return tmp_path / 'fake-gh'
 
 
@@ -261,22 +261,22 @@ def _records(tmp_path: Path, name: str) -> list[Any]:
 
 
 def merge_calls(tmp_path: Path) -> list[dict[str, str]]:
-    """Each merge call: its base, head, commit_message, and the token it carried."""
+    """Return each merge call: its base, head, commit_message, and token."""
     return _records(tmp_path, 'merges.jsonl')
 
 
 def gh_calls(tmp_path: Path) -> list[list[str]]:
-    """The arguments of every gh call, in order."""
+    """Return the arguments of every gh call, in order."""
     return _records(tmp_path, 'calls.jsonl')
 
 
 def approvals(tmp_path: Path) -> list[str]:
-    """The run ids the scripts asked to approve, in order."""
+    """Return the run ids the scripts asked to approve, in order."""
     return _records(tmp_path, 'approvals.jsonl')
 
 
 def sleeps(tmp_path: Path) -> list[str]:
-    """The arguments of every `sleep` the scripts ran, in order."""
+    """Return the arguments of every `sleep` the scripts ran, in order."""
     path = fake_state(tmp_path) / 'sleeps.txt'
     if not path.exists():
         return []
@@ -284,7 +284,7 @@ def sleeps(tmp_path: Path) -> list[str]:
 
 
 def github_output(tmp_path: Path) -> str:
-    """What catch-up.sh appended to GITHUB_OUTPUT."""
+    """Return what catch-up.sh appended to GITHUB_OUTPUT."""
     return (tmp_path / 'github-output').read_text(encoding='utf-8')
 
 

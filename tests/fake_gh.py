@@ -62,7 +62,7 @@ def record(state: Path, name: str, entry: object) -> None:
 
 
 def pull_requests() -> list[dict[str, object]]:
-    """The open pull requests: FAKE_PULL_REQUESTS as JSON, or built from FAKE_PRS."""
+    """Return the open pull requests, from FAKE_PULL_REQUESTS (JSON) or FAKE_PRS."""
     if env('FAKE_PULL_REQUESTS'):
         return json.loads(env('FAKE_PULL_REQUESTS'))
     return [
@@ -78,7 +78,7 @@ def pull_requests() -> list[dict[str, object]]:
 
 
 def option(args: list[str], name: str) -> str:
-    """The value that follows a flag, or an empty string."""
+    """Return the value that follows a flag, or an empty string."""
     return args[args.index(name) + 1] if name in args else ''
 
 
