@@ -299,12 +299,15 @@ def expressions_in_run_bodies(steps: Iterable[Mapping[str, Any]]) -> list[str]:
 
 
 # A reader for the YAML subset action.yml and the workflows use: a leading document
-# start, block mappings, block sequences, plain and quoted scalars, literal and folded
-# block scalars, an empty flow mapping, and one-line flow sequences of scalars.
-# Anything else raises ValueError rather than being read wrongly.
+# start, block mappings, block sequences, plain and quoted scalars, the block scalars
+# `|`, `|-`, `>`, and `>-`, an empty flow mapping, and one-line flow sequences of
+# scalars. Anything else raises ValueError rather than being read wrongly.
 
 _KEY = re.compile(r'([A-Za-z0-9_][A-Za-z0-9_.-]*):(?:[ \t]+(.*))?$')
-_BLOCK_HEADER = re.compile(r'([|>])([+-]?)$')
+_BLOCK_HEADER = re.compile(r'([|>])(-?)$')
+# What makes a collection of a one-line scalar: a `-` or `?` that stands alone at the
+# start, or a `:` before a space or the end.
+_STRUCTURE = re.compile(r'[-?](?:[ \t]|$)|.*:(?:[ \t]|$)')
 
 
 def load_yaml(text: str) -> dict[str, Any]:
@@ -367,10 +370,11 @@ def _scalar(text: str) -> str:
             msg = f'unsupported double-quoted scalar: {text}'
             raise ValueError(msg)
         return decoded
-    if text[0] in '[]{}&*!%@`|>':
+    plain = _strip_comment(text)
+    if text[0] in ',[]{}&*!%@`|>' or _STRUCTURE.match(plain):
         msg = f'unsupported YAML: {text}'
         raise ValueError(msg)
-    return _strip_comment(text)
+    return plain
 
 
 def _strip_comment(text: str) -> str:
@@ -378,8 +382,7 @@ def _strip_comment(text: str) -> str:
     text = text.strip()
     if text.startswith('#'):
         return ''
-    cut = text.find(' #')
-    return text if cut == -1 else text[:cut].rstrip()
+    return re.split(r'[ \t]#', text, maxsplit=1)[0].rstrip()
 
 
 def _fold(lines: Iterable[str]) -> str:
@@ -518,11 +521,7 @@ class _YamlReader:
             if body_indent is not None and ('\t' in line or len(line) > body_indent):
                 msg = f'unsupported whitespace-only line at line {index + 1}'
                 raise ValueError(msg)
-        trailing = 0
         while body and not body[-1]:
             body.pop()
-            trailing += 1
         text = '\n'.join(body) if style == '|' else _fold(body)
-        if not body or chomping == '-':
-            return text
-        return text + '\n' * (1 + trailing if chomping == '+' else 1)
+        return text if not body or chomping == '-' else f'{text}\n'

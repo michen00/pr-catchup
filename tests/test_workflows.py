@@ -177,12 +177,53 @@ def test_the_reader_takes_the_flow_forms_the_workflows_use(
 
 
 @pytest.mark.parametrize(
-    'text', ('a: [[x]]\n', 'a: [x, ]\n', 'a: {b: c}\n', "a: ['x, y']\n")
+    'text',
+    ('a: [[x]]\n', 'a: [x, ]\n', 'a: {b: c}\n', "a: ['x, y']\n", 'a: [b: c]\n'),
 )
 def test_the_reader_rejects_other_flow_forms(text: str) -> None:
     """Any other flow form raises rather than being read wrongly."""
     with pytest.raises(ValueError, match='unsupported'):
         load_yaml(text)
+
+
+@pytest.mark.parametrize(
+    'text',
+    (
+        'a:\n  - - x\n',
+        'a:\n  - b c: d\n',
+        'a:\n  - ? b\n',
+        'a: b: c\n',
+        'a: b: c # d\n',
+        'a: b:\n',
+        'a: - b\n',
+        'a: -\n',
+        'a: ,b\n',
+    ),
+)
+def test_the_reader_rejects_structure_in_a_plain_scalar(text: str) -> None:
+    """A nested collection on one line, or a line YAML forbids, raises."""
+    with pytest.raises(ValueError, match='unsupported'):
+        load_yaml(text)
+
+
+@pytest.mark.parametrize(
+    ('text', 'expected'),
+    (
+        ('-b', '-b'),
+        ('?b', '?b'),
+        ('b:c', 'b:c'),
+        ('b - c ? d', 'b - c ? d'),
+        ('https://example.com/b', 'https://example.com/b'),
+        ('b # c: d', 'b'),
+        ('b\t# c', 'b'),
+        ('b#c', 'b#c'),
+    ),
+)
+def test_the_reader_takes_punctuation_in_a_plain_scalar(
+    text: str, expected: str
+) -> None:
+    """Punctuation that forms no YAML structure is text, up to any comment."""
+    assert load_yaml(f'a: {text}\nb:\n  - {text}\n') == {'a': expected, 'b': [expected]}
 
 
 @pytest.mark.parametrize(
@@ -209,6 +250,13 @@ def test_the_reader_rejects_other_flow_forms(text: str) -> None:
 def test_the_reader_folds_block_scalars_as_yaml_does(text: str, expected: str) -> None:
     """A folded block scalar reads as YAML 1.2 folds it."""
     assert load_yaml(text) == {'a': expected}
+
+
+@pytest.mark.parametrize('header', ('|+', '>+', '|2', '>1-'))
+def test_the_reader_rejects_other_block_headers(header: str) -> None:
+    """A block scalar that keeps trailing breaks or sets its indentation raises."""
+    with pytest.raises(ValueError, match='unsupported'):
+        load_yaml(f'a: {header}\n   b\n')
 
 
 @pytest.mark.parametrize(
