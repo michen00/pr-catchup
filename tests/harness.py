@@ -263,7 +263,7 @@ def _records(tmp_path: Path, name: str) -> list[Any]:
 
 
 def merge_calls(tmp_path: Path) -> list[dict[str, str]]:
-    """Return each merge call: its base, head, commit_message, and token."""
+    """Return each merge call's base, head, commit_message, and the token it carried."""
     return _records(tmp_path, 'merges.jsonl')
 
 

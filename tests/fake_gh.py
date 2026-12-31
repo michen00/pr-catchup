@@ -62,7 +62,7 @@ def record(state: Path, name: str, entry: object) -> None:
 
 
 def pull_requests() -> list[dict[str, object]]:
-    """Return the open pull requests, from FAKE_PULL_REQUESTS (JSON) or FAKE_PRS."""
+    """Return open pull requests: FAKE_PULL_REQUESTS as JSON, or built from FAKE_PRS."""
     if env('FAKE_PULL_REQUESTS'):
         return json.loads(env('FAKE_PULL_REQUESTS'))
     return [
