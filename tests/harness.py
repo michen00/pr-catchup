@@ -253,6 +253,7 @@ def read_state(tmp_path: Path, name: str) -> str:
 
 
 def _records(tmp_path: Path, name: str) -> list[Any]:
+    """Return the JSON values in a log the fakes wrote, or none if it is absent."""
     path = fake_state(tmp_path) / name
     if not path.exists():
         return []
@@ -348,6 +349,7 @@ def _flow_sequence(text: str) -> list[str]:
 
 
 def _scalar(text: str) -> str:
+    """Read a one-line plain or quoted scalar, without the comment after it."""
     if text.startswith("'"):
         end = text.find("'", 1)
         while end != -1 and text[end + 1 : end + 2] == "'":
@@ -369,6 +371,7 @@ def _scalar(text: str) -> str:
 
 
 def _strip_comment(text: str) -> str:
+    """Return the text without surrounding spaces or a trailing comment."""
     text = text.strip()
     if text.startswith('#'):
         return ''
@@ -404,7 +407,10 @@ def _fold(lines: list[str]) -> str:
 
 
 class _YamlReader:
+    """A reader for the block YAML that the workflow and action files use."""
+
     def __init__(self, text: str) -> None:
+        """Start at the first line of the text."""
         self.lines = text.split('\n')
         self.index = 0
 
@@ -422,12 +428,14 @@ class _YamlReader:
         return None
 
     def node(self, indent: int) -> object:
+        """Read the mapping or sequence that starts on the current line."""
         content = self.lines[self.index][indent:]
         if content == '-' or content.startswith('- '):
             return self.sequence(indent)
         return self.mapping(indent)
 
     def mapping(self, indent: int) -> dict[str, object]:
+        """Read a block mapping whose keys are at `indent`."""
         result: dict[str, object] = {}
         while (found := self.next_indent()) == indent:
             match = _KEY.match(self.lines[self.index][indent:])
@@ -446,6 +454,7 @@ class _YamlReader:
         return result
 
     def sequence(self, indent: int) -> list[object]:
+        """Read a block sequence whose dashes are at `indent`."""
         items: list[object] = []
         while self.next_indent() == indent:
             content = self.lines[self.index][indent:]
@@ -469,6 +478,7 @@ class _YamlReader:
         return items
 
     def value(self, rest: str, indent: int) -> object:
+        """Read a key's value, from the rest of its line or the lines below."""
         bare = _strip_comment(rest)
         if not bare:
             nested = self.next_indent()
@@ -485,6 +495,7 @@ class _YamlReader:
         return _scalar(rest)
 
     def block_scalar(self, style: str, chomping: str, indent: int) -> str:
+        """Read the literal or folded block scalar below a key at `indent`."""
         body: list[str] = []
         blank_lines: list[int] = []
         body_indent = None
