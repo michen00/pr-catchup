@@ -68,7 +68,7 @@ def test_base_is_required_only_by_a_template_that_uses_it(tmp_path: Path) -> Non
 
 @pytest.mark.parametrize(
     ('message', 'base', 'branch', 'expected'),
-    [
+    (
         ('{base} {number} {branch}', 'main', 'feat/x', 'main 7 feat/x'),
         ('{number}{number}', 'main', 'feat/x', '77'),
         ('{branch}', 'main', 'feat/{base}', 'feat/{base}'),
@@ -81,7 +81,7 @@ def test_base_is_required_only_by_a_template_that_uses_it(tmp_path: Path) -> Non
         ('a } {base', 'main', 'feat/x', 'a } {base'),
         ('line one\n\nIt is #{number}.', 'main', 'feat/x', 'line one\n\nIt is #7.'),
         ("it's $HOME and `id`", 'main', 'feat/x', "it's $HOME and `id`"),
-    ],
+    ),
     ids=[
         'every-placeholder',
         'repeated-placeholder',

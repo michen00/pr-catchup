@@ -405,7 +405,7 @@ def test_a_mergeable_that_never_settles_is_recorded_as_a_refusal(
     )
 
 
-@pytest.mark.parametrize('status', ['401', '404'])
+@pytest.mark.parametrize('status', ('401', '404'))
 def test_an_app_merge_refused_with_401_or_404_is_retried_too(
     tmp_path: Path, status: str
 ) -> None:
@@ -423,7 +423,7 @@ def test_an_app_merge_refused_with_401_or_404_is_retried_too(
     ]
 
 
-@pytest.mark.parametrize('status', ['409', '422', '500'])
+@pytest.mark.parametrize('status', ('409', '422', '500'))
 def test_any_other_app_refusal_is_recorded_without_a_retry(
     tmp_path: Path, status: str
 ) -> None:
@@ -454,7 +454,7 @@ def test_a_token_input_equal_to_github_token_still_queues_its_runs(
 
 @pytest.mark.parametrize(
     ('exclude_labels', 'labels', 'skipped'),
-    [
+    (
         ('hold', ('Hold',), True),
         ('HOLD', ('hold',), True),
         ('wip,hold', ('hold',), True),
@@ -466,7 +466,7 @@ def test_a_token_input_equal_to_github_token_still_queues_its_runs(
         ('hold', (), False),
         ('', ('hold',), False),
         (',\n ,', ('hold',), False),
-    ],
+    ),
     ids=[
         'case-insensitive',
         'case-insensitive-input',
