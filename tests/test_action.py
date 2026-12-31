@@ -27,7 +27,7 @@ def _script_of(step: dict[str, Any]) -> str | None:
 
 def _step_running(script: str) -> dict[str, Any]:
     """Return the one step that runs scripts/<script>."""
-    [step] = [step for step in _STEPS if _script_of(step) == script]
+    [step] = (step for step in _STEPS if _script_of(step) == script)
     return step
 
 

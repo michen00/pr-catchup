@@ -11,6 +11,7 @@ import re
 import shlex
 import subprocess
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
@@ -290,7 +291,7 @@ def github_output(tmp_path: Path) -> str:
     return (tmp_path / 'github-output').read_text(encoding='utf-8')
 
 
-def expressions_in_run_bodies(steps: list[dict[str, Any]]) -> list[str]:
+def expressions_in_run_bodies(steps: Iterable[dict[str, Any]]) -> list[str]:
     """Return the run: body of each step that holds a ${{ expression."""
     return [step['run'] for step in steps if '${{' in str(step.get('run') or '')]
 

@@ -28,7 +28,7 @@ def _readme_workflows() -> dict[str, dict[str, Any]]:
     blocks = re.findall(
         r'^```yaml\n(.*?)^```$', _README, flags=re.MULTILINE | re.DOTALL
     )
-    minimal, app = [load_yaml(block) for block in blocks if '\njobs:\n' in block]
+    minimal, app = (load_yaml(block) for block in blocks if '\njobs:\n' in block)
     return {'readme-minimal': minimal, 'readme-app': app}
 
 
@@ -49,11 +49,11 @@ def _job(name: str) -> dict[str, Any]:
 
 def _app_token_step(name: str) -> dict[str, Any]:
     """Return the step that mints the App token."""
-    [step] = [
+    [step] = (
         step
         for step in _job(name)['steps']
         if str(step.get('uses', '')).startswith(_MINT_ACTION)
-    ]
+    )
     return step
 
 
@@ -137,7 +137,7 @@ def test_no_workflow_run_body_contains_an_expression(path: Path) -> None:
     so a ref name or a dispatch input spliced in that way would pass it.
     """
     workflow = load_yaml(path.read_text(encoding='utf-8'))
-    steps = [step for job in workflow['jobs'].values() for step in job.get('steps', [])]
+    steps = (step for job in workflow['jobs'].values() for step in job.get('steps', []))
 
     assert expressions_in_run_bodies(steps) == []
 
