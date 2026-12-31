@@ -11,7 +11,7 @@ import re
 import shlex
 import subprocess
 import sys
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -87,7 +87,9 @@ def gh_on_path(tmp_path: Path, stub: Path = FAKE_GH) -> Path:
 
 
 def script_env(
-    tmp_path: Path, overrides: EnvOverrides | None = None, stub: Path = FAKE_GH
+    tmp_path: Path,
+    overrides: Mapping[str, str | None] | None = None,
+    stub: Path = FAKE_GH,
 ) -> dict[str, str]:
     """Return the environment a script step sees, with the fake gh first on PATH.
 
@@ -122,7 +124,7 @@ def script_env(
 def run_script(
     name: str,
     tmp_path: Path,
-    overrides: EnvOverrides | None = None,
+    overrides: Mapping[str, str | None] | None = None,
     stub: Path = FAKE_GH,
 ) -> subprocess.CompletedProcess[str]:
     """Run scripts/<name> as action.yml runs it."""
@@ -291,7 +293,7 @@ def github_output(tmp_path: Path) -> str:
     return (tmp_path / 'github-output').read_text(encoding='utf-8')
 
 
-def expressions_in_run_bodies(steps: Iterable[dict[str, Any]]) -> list[str]:
+def expressions_in_run_bodies(steps: Iterable[Mapping[str, Any]]) -> list[str]:
     """Return the run: body of each step that holds a ${{ expression."""
     return [step['run'] for step in steps if '${{' in str(step.get('run') or '')]
 
@@ -382,7 +384,7 @@ def _strip_comment(text: str) -> str:
     return text if cut == -1 else text[:cut].rstrip()
 
 
-def _fold(lines: list[str]) -> str:
+def _fold(lines: Iterable[str]) -> str:
     """Join a folded block scalar's lines as YAML does.
 
     Returns:

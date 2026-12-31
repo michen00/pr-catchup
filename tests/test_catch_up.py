@@ -7,6 +7,7 @@ approve-caused-runs.sh, and the refused merges for report.sh. Each test runs the
 script against the fake gh in fake_gh.py.
 """
 
+from collections.abc import Iterable
 from pathlib import Path
 
 import pytest
@@ -31,7 +32,7 @@ def _pr(
     branch: str = '',
     cross_repository: bool = False,
     mergeable: str = 'MERGEABLE',
-    labels: tuple[str, ...] = (),
+    labels: Iterable[str] = (),
 ) -> dict[str, object]:
     """One open pull request as `gh pr list --json` describes it."""
     return {

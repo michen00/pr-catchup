@@ -7,6 +7,7 @@ which callers copy, and the run: bodies of every workflow in the repository.
 """
 
 import re
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -32,13 +33,13 @@ def _readme_workflows() -> dict[str, dict[str, Any]]:
     return {'readme-minimal': minimal, 'readme-app': app}
 
 
-_CALLERS: dict[str, dict[str, Any]] = {
+_CALLERS: Mapping[str, Mapping[str, Any]] = {
     'repository': load_yaml(
         (_WORKFLOW_DIR / 'pr-catchup.yml').read_text(encoding='utf-8')
     ),
     **_readme_workflows(),
 }
-_APP_CALLERS = ['repository', 'readme-app']
+_APP_CALLERS = 'repository', 'readme-app'
 
 
 def _job(name: str) -> dict[str, Any]:
@@ -137,7 +138,7 @@ def test_no_workflow_run_body_contains_an_expression(path: Path) -> None:
     so a ref name or a dispatch input spliced in that way would pass it.
     """
     workflow = load_yaml(path.read_text(encoding='utf-8'))
-    steps = (step for job in workflow['jobs'].values() for step in job.get('steps', []))
+    steps = (step for job in workflow['jobs'].values() for step in job.get('steps', ()))
 
     assert expressions_in_run_bodies(steps) == []
 
@@ -169,7 +170,7 @@ def test_the_readme_pins_no_action_to_a_commit() -> None:
     ],
 )
 def test_the_reader_takes_the_flow_forms_the_workflows_use(
-    text: str, expected: dict[str, Any]
+    text: str, expected: Mapping[str, Any]
 ) -> None:
     """The YAML reader takes the few flow forms the workflows use."""
     assert load_yaml(text) == expected

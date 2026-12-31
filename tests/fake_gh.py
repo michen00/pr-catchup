@@ -22,6 +22,7 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 MERGE_SHA = 'b' * 40
@@ -77,7 +78,7 @@ def pull_requests() -> list[dict[str, object]]:
     ]
 
 
-def option(args: list[str], name: str) -> str:
+def option(args: Sequence[str], name: str) -> str:
     """Return the value that follows a flag, or an empty string."""
     return args[args.index(name) + 1] if name in args else ''
 
@@ -93,7 +94,7 @@ def jq(program: str, document: object) -> subprocess.CompletedProcess[str]:
     )
 
 
-def pr_list(args: list[str]) -> None:
+def pr_list(args: Sequence[str]) -> None:
     """Answer `gh pr list` by running its own --jq over the fields it asked for.
 
     Raises:
@@ -109,7 +110,7 @@ def pr_list(args: list[str]) -> None:
     raise SystemExit(filtered.returncode)
 
 
-def pr_view(args: list[str], state: Path) -> None:
+def pr_view(args: Sequence[str], state: Path) -> None:
     """Answer `gh pr view N --json mergeable --jq .mergeable`."""
     views = state / 'pr-view-count'
     count = int(views.read_text(encoding='utf-8')) if views.exists() else 0
@@ -122,7 +123,7 @@ def pr_view(args: list[str], state: Path) -> None:
         out('MERGEABLE')
 
 
-def merge(args: list[str], state: Path) -> None:
+def merge(args: Iterable[str], state: Path) -> None:
     """Answer POST repos/R/merges for the pull request whose head is `base`."""
     fields = {}
     for flag, value in itertools.pairwise(args):
